@@ -1,0 +1,103 @@
+{
+  "id": "high_moat",
+  "order": 2,
+  "name": "高护城河/生意模式好",
+  "tagline": "轻资产高盈利与缩股复利",
+  "description": "美股宽护城河复利机器：高ROIC、极低资本开支、扣除SBC后依然强劲的自由现金流转化及持续缩股注销能力",
+  "exclude_financial": true,
+  "exclude_cyclical": true,
+  "top_n": 5,
+  "conditions": [
+    {
+      "id": "us_moat_revenue_scale",
+      "reason": "年度营业收入规模 >= 5 亿美元",
+      "scope": "non_financial",
+      "metric": "revenue",
+      "op": ">=",
+      "value": 500000000
+    },
+    {
+      "id": "high_roic_3y",
+      "reason": "近 3 年平均投入资本回报率 (ROIC) >= 18%",
+      "scope": "non_financial",
+      "metric": "roic_3y_avg",
+      "op": ">=",
+      "value": 0.18
+    },
+    {
+      "id": "pricing_power_margin_floor",
+      "reason": "近 3 年平均毛利率 >= 25%（兼顾SaaS软件、支付网络与高周转零售护城河巨头）",
+      "scope": "non_financial",
+      "metric": "gross_margin_3y_avg",
+      "op": ">=",
+      "value": 0.25
+    },
+    {
+      "id": "asset_light_capex_ocf",
+      "reason": "近 3 年累计资本开支/经营现金流 <= 22%（轻资产维持成本极低）",
+      "scope": "non_financial",
+      "metric": "capex_to_ocf",
+      "op": "<=",
+      "value": 0.22
+    },
+    {
+      "id": "asset_light_capex_rev",
+      "reason": "近 3 年累计资本开支/营业收入 <= 8%",
+      "scope": "non_financial",
+      "metric": "capex_to_revenue",
+      "op": "<=",
+      "value": 0.08
+    },
+    {
+      "id": "sbc_adjusted_fcf_conversion",
+      "reason": "扣除SBC后近 3 年自由现金流/净利转化率 >= 85%（过滤SBC虚增现金流的伪护城河）",
+      "scope": "non_financial",
+      "metric": "fcf_to_ni_3y",
+      "op": ">=",
+      "value": 0.85
+    },
+    {
+      "id": "no_shareholder_dilution",
+      "reason": "近 3 年有机股本年化变动率 <= 1%（严控稀释、鼓励净回购缩股）",
+      "scope": "non_financial",
+      "metric": "annual_dilution_rate",
+      "op": "<=",
+      "value": 0.01
+    },
+    {
+      "id": "positive_growth_floor",
+      "reason": "近 3 年营收复合增速 >= 2%",
+      "scope": "non_financial",
+      "metric": "revenue_cagr_3y",
+      "op": ">=",
+      "value": 0.02
+    }
+  ],
+  "ranking_factors": [
+    {
+      "metric": "roic_3y_avg",
+      "label": "3年平均ROIC(资本效率)",
+      "order": "desc"
+    },
+    {
+      "metric": "capex_to_ocf",
+      "label": "资本开支/OCF(轻资产度)",
+      "order": "asc"
+    },
+    {
+      "metric": "fcf_to_ni_3y",
+      "label": "扣SBC后3年FCF转化率",
+      "order": "desc"
+    },
+    {
+      "metric": "annual_dilution_rate",
+      "label": "有机股本变动率(缩股复利)",
+      "order": "asc"
+    },
+    {
+      "metric": "gross_margin_std",
+      "label": "毛利率波动率(定价权稳定)",
+      "order": "asc"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "market": "US",
+  "description": "美股专属硬剔除配置：刚性从FCF扣除SBC，豁免因库藏股注销回购导致的账面负净资产蓝筹，精准砍掉亏损、失血、债务违约与高额SBC吸血毒药",
+  "min_years_history": 4,
+  "require_balance_sheet": true,
+  "exclude_st_and_delisting": false,
+  "exclude_financial": true,
+  "prefer_deduct_net_income": false,
+  "deduct_sbc_from_fcf": true,
+  "rules": [
+    {
+      "id": "tiny_shell_revenue",
+      "reason": "最新年度营业收入低于 5000 万美元（不可比较的微型壳公司）",
+      "scope": "all",
+      "metric": "revenue",
+      "reject_if": "<",
+      "value": 50000000
+    },
+    {
+      "id": "loss_making_net_income",
+      "reason": "最新财年净利润 <= 0（当期亏损）",
+      "scope": "all",
+      "metric": "net_income",
+      "reject_if": "<=",
+      "value": 0
+    },
+    {
+      "id": "negative_operating_cash_flow",
+      "reason": "最新财年经营活动现金流 <= 0（当期经营失血）",
+      "scope": "non_financial",
+      "metric": "operating_cash_flow",
+      "reject_if": "<=",
+      "value": 0
+    },
+    {
+      "id": "chronic_cash_bleeding",
+      "reason": "近 3 年累计净现比 (OCF/NI) < 0.50（长期账面利润缺乏现金流支撑）",
+      "scope": "non_financial",
+      "metric": "ocf_to_ni_3y",
+      "reject_if": "<",
+      "value": 0.50
+    },
+    {
+      "id": "extreme_net_debt_ebitda",
+      "reason": "净有息负债 / EBITDA > 4.0 倍（偿债杠杆过高毒药）",
+      "scope": "non_financial",
+      "metric": "net_debt_to_ebitda",
+      "reject_if": ">",
+      "value": 4.00
+    },
+    {
+      "id": "debt_default_danger",
+      "reason": "利息保障倍数 (EBIT/利息支出) < 2.0 倍（违约高危毒药）",
+      "scope": "non_financial",
+      "metric": "interest_coverage",
+      "reject_if": "<",
+      "value": 2.00
+    },
+    {
+      "id": "predatory_sbc_revenue",
+      "reason": "股权激励费用 (SBC) 占营收 > 20%（管理层过度吸血稀释毒药）",
+      "scope": "non_financial",
+      "metric": "sbc_to_revenue",
+      "reject_if": ">",
+      "value": 0.20
+    },
+    {
+      "id": "predatory_sbc_ocf",
+      "reason": "股权激励费用 (SBC) 占经营现金流 > 50%（真实自由现金流被股权激励掏空）",
+      "scope": "non_financial",
+      "metric": "sbc_to_ocf",
+      "reject_if": ">",
+      "value": 0.50
+    },
+    {
+      "id": "predatory_share_dilution",
+      "reason": "近 3 年有机股本年化增发稀释率 > 8%（恶性增发稀释毒药）",
+      "scope": "all",
+      "metric": "annual_dilution_rate",
+      "reject_if": ">",
+      "value": 0.08
+    }
+  ]
+}

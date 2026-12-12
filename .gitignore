@@ -1,0 +1,19 @@
+# Binaries
+/bin/
+*.exe
+*.out
+*.test
+
+# Runtime data
+/data/
+*.db
+*.sqlite
+
+# Environment
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+.DS_Store

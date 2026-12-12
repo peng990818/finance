@@ -1,0 +1,111 @@
+{
+  "id": "cash_cow",
+  "order": 1,
+  "name": "稳健现金牛",
+  "tagline": "提供稳定分红",
+  "description": "A股成熟期高自由现金流龙头：依托红利税免征优势持续真金白银派息，排除单年突击清仓式分红与夕阳萎缩陷阱",
+  "exclude_financial": true,
+  "exclude_cyclical": false,
+  "top_n": 5,
+  "conditions": [
+    {
+      "id": "mature_revenue_scale",
+      "reason": "年度营业收入规模 >= 20 亿元",
+      "scope": "non_financial",
+      "metric": "revenue",
+      "op": ">=",
+      "value": 2000000000
+    },
+    {
+      "id": "consecutive_dividend_streak",
+      "reason": "连续现金分红年数 >= 5 年",
+      "scope": "non_financial",
+      "metric": "dividend_streak_years",
+      "op": ">=",
+      "value": 5
+    },
+    {
+      "id": "high_profitable_consistency",
+      "reason": "历史盈利年份占比 >= 90%",
+      "scope": "non_financial",
+      "metric": "profitable_ratio",
+      "op": ">=",
+      "value": 0.90
+    },
+    {
+      "id": "solid_roe_floor",
+      "reason": "近 3 年平均扣非 ROE >= 10%",
+      "scope": "non_financial",
+      "metric": "roe_3y_avg",
+      "op": ">=",
+      "value": 0.10
+    },
+    {
+      "id": "meaningful_payout_ratio",
+      "reason": "近 3 年平均分红率 >= 30%（实质分红诚意）",
+      "scope": "non_financial",
+      "metric": "payout_ratio_3y_avg",
+      "op": ">=",
+      "value": 0.30
+    },
+    {
+      "id": "sustainable_fcf_payout",
+      "reason": "近 3 年自由现金流派息负担率 <= 80%（拒绝借债透支分红）",
+      "scope": "non_financial",
+      "metric": "fcf_payout_ratio",
+      "op": "<=",
+      "value": 0.80
+    },
+    {
+      "id": "non_shrinking_revenue",
+      "reason": "近 3 年营收复合增速 >= 0%（排除业务萎缩的价值陷阱）",
+      "scope": "non_financial",
+      "metric": "revenue_cagr_3y",
+      "op": ">=",
+      "value": 0.0
+    },
+    {
+      "id": "current_dividend_yield_floor",
+      "reason": "最新股息率 >= 3.0%",
+      "scope": "non_financial",
+      "metric": "dividend_yield",
+      "op": ">=",
+      "value": 0.030
+    },
+    {
+      "id": "avg_3y_dividend_yield_floor",
+      "reason": "近 3 年平均分红对应股息率 >= 2.5%（过滤平时铁公鸡、单年突击高派息）",
+      "scope": "non_financial",
+      "metric": "dividend_yield_3y_avg",
+      "op": ">=",
+      "value": 0.025
+    }
+  ],
+  "ranking_factors": [
+    {
+      "metric": "dividend_yield_3y_avg",
+      "label": "3年平均股息率(回报厚度)",
+      "order": "desc"
+    },
+    {
+      "metric": "dividend_cagr_5y",
+      "label": "5年分红CAGR(派息成长)",
+      "order": "desc"
+    },
+    {
+      "metric": "fcf_payout_ratio",
+      "label": "FCF派息负担率(安全余量)",
+      "order": "asc"
+    },
+    {
+      "metric": "roe_5y_avg",
+      "label": "5年平均ROE(盈利底盘)",
+      "order": "desc"
+    },
+    {
+      "metric": "roe_std",
+      "label": "ROE波动率(跨周期稳健)",
+      "order": "asc"
+    }
+  ]
+}

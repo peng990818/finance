@@ -1,0 +1,103 @@
+{
+  "id": "cash_cow",
+  "order": 1,
+  "name": "稳健现金牛",
+  "tagline": "稳定分红与注销回购回报",
+  "description": "美股成熟现金牛：适配美股双重股息税制度，综合考量持续现金派息、扣除SBC后的真实净回购率与ROIC稳健度",
+  "exclude_financial": true,
+  "exclude_cyclical": false,
+  "top_n": 5,
+  "conditions": [
+    {
+      "id": "us_mature_revenue_scale",
+      "reason": "年度营业收入规模 >= 5 亿美元",
+      "scope": "non_financial",
+      "metric": "revenue",
+      "op": ">=",
+      "value": 500000000
+    },
+    {
+      "id": "consecutive_dividend_streak",
+      "reason": "连续现金分红年数 >= 5 年",
+      "scope": "non_financial",
+      "metric": "dividend_streak_years",
+      "op": ">=",
+      "value": 5
+    },
+    {
+      "id": "high_profitable_consistency",
+      "reason": "历史盈利年份占比 >= 90%",
+      "scope": "non_financial",
+      "metric": "profitable_ratio",
+      "op": ">=",
+      "value": 0.90
+    },
+    {
+      "id": "solid_roic_floor",
+      "reason": "近 3 年平均 ROIC >= 12%（兼容库藏股回购压低账面净资产的美股蓝筹）",
+      "scope": "non_financial",
+      "metric": "roic_3y_avg",
+      "op": ">=",
+      "value": 0.12
+    },
+    {
+      "id": "sustainable_fcf_payout",
+      "reason": "扣除SBC后近 3 年自由现金流派息负担率 <= 80%",
+      "scope": "non_financial",
+      "metric": "fcf_payout_ratio",
+      "op": "<=",
+      "value": 0.80
+    },
+    {
+      "id": "non_shrinking_revenue",
+      "reason": "近 3 年营收复合增速 >= 0%",
+      "scope": "non_financial",
+      "metric": "revenue_cagr_3y",
+      "op": ">=",
+      "value": 0.0
+    },
+    {
+      "id": "us_base_dividend_yield",
+      "reason": "美股现金股息率 >= 1.5%",
+      "scope": "non_financial",
+      "metric": "dividend_yield",
+      "op": ">=",
+      "value": 0.015
+    },
+    {
+      "id": "us_total_shareholder_yield",
+      "reason": "综合股东现金回报率（股息率 + 扣SBC净回购率）>= 3.0%",
+      "scope": "non_financial",
+      "metric": "total_shareholder_yield",
+      "op": ">=",
+      "value": 0.030
+    }
+  ],
+  "ranking_factors": [
+    {
+      "metric": "total_shareholder_yield",
+      "label": "股东综合回报率(股息+净回购)",
+      "order": "desc"
+    },
+    {
+      "metric": "dividend_cagr_5y",
+      "label": "5年分红CAGR(提息能力)",
+      "order": "desc"
+    },
+    {
+      "metric": "fcf_payout_ratio",
+      "label": "扣SBC后FCF派息负担率",
+      "order": "asc"
+    },
+    {
+      "metric": "roic_3y_avg",
+      "label": "3年平均ROIC(资本回报)",
+      "order": "desc"
+    },
+    {
+      "metric": "gross_margin_std",
+      "label": "毛利率波动率(跨周期稳健)",
+      "order": "asc"
+    }
+  ]
+}

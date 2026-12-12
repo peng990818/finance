@@ -1,0 +1,92 @@
+{
+  "market": "CN",
+  "description": "A股专属硬剔除配置：只砍真正的财务毒药（存贷双高舞弊、资不抵债、扣非亏损、长期失血、商誉炸弹、违约高危）与不可比较标的（ST退市、金融业特殊报表、缺表及空壳微盘）",
+  "min_years_history": 4,
+  "require_balance_sheet": true,
+  "exclude_st_and_delisting": true,
+  "exclude_financial": true,
+  "prefer_deduct_net_income": true,
+  "deduct_sbc_from_fcf": false,
+  "rules": [
+    {
+      "id": "shell_or_tiny_revenue",
+      "reason": "最新年度营业收入低于 5 亿元（不可比较的空壳/极微型标的）",
+      "scope": "all",
+      "metric": "revenue",
+      "reject_if": "<",
+      "value": 500000000
+    },
+    {
+      "id": "insolvent_negative_equity",
+      "reason": "归母净资产 <= 0（资不抵债毒药）",
+      "scope": "all",
+      "metric": "shareholders_equity",
+      "reject_if": "<=",
+      "value": 0
+    },
+    {
+      "id": "loss_making_parent_ni",
+      "reason": "最新财年归母净利润 <= 0（当期亏损）",
+      "scope": "all",
+      "metric": "raw_net_income",
+      "reject_if": "<=",
+      "value": 0
+    },
+    {
+      "id": "loss_making_deduct_ni",
+      "reason": "最新财年扣非归母净利润 <= 0（主业真实亏损毒药）",
+      "scope": "all",
+      "metric": "net_income",
+      "reject_if": "<=",
+      "value": 0
+    },
+    {
+      "id": "chronic_cash_bleeding",
+      "reason": "近 3 年累计净现比 (OCF/扣非NI) < 0.50（长期纸面富贵、真实经营失血毒药）",
+      "scope": "non_financial",
+      "metric": "ocf_to_ni_3y",
+      "reject_if": "<",
+      "value": 0.50
+    },
+    {
+      "id": "extreme_debt_ratio",
+      "reason": "资产负债率 > 80%（极高杠杆脆弱资产负债表）",
+      "scope": "non_financial",
+      "metric": "debt_to_assets",
+      "reject_if": ">",
+      "value": 0.80
+    },
+    {
+      "id": "debt_default_danger",
+      "reason": "利息保障倍数 (EBIT/利息支出) < 1.5 倍（盈利难以覆盖债务利息，违约高危毒药）",
+      "scope": "non_financial",
+      "metric": "interest_coverage",
+      "reject_if": "<",
+      "value": 1.50
+    },
+    {
+      "id": "goodwill_time_bomb",
+      "reason": "商誉占归母净资产比例 > 40%（巨额商誉减值爆雷毒药）",
+      "scope": "non_financial",
+      "metric": "goodwill_to_equity",
+      "reject_if": ">",
+      "value": 0.40
+    },
+    {
+      "id": "cash_debt_fraud_suspect",
+      "reason": "存贷双高且账面货币资金利息收益率异常偏低（典型财务舞弊预警毒药）",
+      "scope": "non_financial",
+      "metric": "cash_debt_anomaly",
+      "reject_if": ">=",
+      "value": 1.0
+    },
+    {
+      "id": "predatory_share_dilution",
+      "reason": "近 3 年有机股本年化增发稀释率 > 8%（恶性定增抽血稀释毒药）",
+      "scope": "all",
+      "metric": "annual_dilution_rate",
+      "reject_if": ">",
+      "value": 0.08
+    }
+  ]
+}

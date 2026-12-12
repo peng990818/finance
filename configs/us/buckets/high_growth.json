@@ -1,0 +1,95 @@
+{
+  "id": "high_growth",
+  "order": 3,
+  "name": "高成长/战未来",
+  "tagline": "高景气扩张与经营杠杆",
+  "description": "美股高质量成长领军者：要求中期与当期双15%+真实增长、高ROIC及扣除SBC后依然扎实的自由现金流创造力",
+  "exclude_financial": true,
+  "exclude_cyclical": true,
+  "top_n": 5,
+  "conditions": [
+    {
+      "id": "us_growth_revenue_scale",
+      "reason": "年度营业收入规模 >= 3 亿美元（跨越小基数阶段）",
+      "scope": "non_financial",
+      "metric": "revenue",
+      "op": ">=",
+      "value": 300000000
+    },
+    {
+      "id": "consistent_profit_history",
+      "reason": "历史盈利年份占比 >= 80%（过滤并购壳或单年偶发扭亏标的）",
+      "scope": "non_financial",
+      "metric": "profitable_ratio",
+      "op": ">=",
+      "value": 0.80
+    },
+    {
+      "id": "high_rev_cagr_3y",
+      "reason": "近 3 年营业收入复合增速 >= 15%",
+      "scope": "non_financial",
+      "metric": "revenue_cagr_3y",
+      "op": ">=",
+      "value": 0.15
+    },
+    {
+      "id": "latest_rev_momentum",
+      "reason": "最新财年营业收入同比增速 >= 15%（一票拦截并表后失速的伪成长股）",
+      "scope": "non_financial",
+      "metric": "revenue_yoy",
+      "op": ">=",
+      "value": 0.15
+    },
+    {
+      "id": "high_ni_cagr_3y",
+      "reason": "近 3 年净利润复合增速 >= 15%",
+      "scope": "non_financial",
+      "metric": "net_income_cagr_3y",
+      "op": ">=",
+      "value": 0.15
+    },
+    {
+      "id": "quality_growth_roic",
+      "reason": "最新投入资本回报率 (ROIC) >= 15%",
+      "scope": "non_financial",
+      "metric": "roic",
+      "op": ">=",
+      "value": 0.15
+    },
+    {
+      "id": "sbc_adjusted_fcf_backing",
+      "reason": "扣除SBC后近 3 年自由现金流转化率 >= 60%（拒绝靠巨额SBC粉饰现金流的成长陷阱）",
+      "scope": "non_financial",
+      "metric": "fcf_to_ni_3y",
+      "op": ">=",
+      "value": 0.60
+    }
+  ],
+  "ranking_factors": [
+    {
+      "metric": "revenue_cagr_3y",
+      "label": "3年营收CAGR(中期扩张)",
+      "order": "desc"
+    },
+    {
+      "metric": "revenue_yoy",
+      "label": "最新营收YoY(当期动量)",
+      "order": "desc"
+    },
+    {
+      "metric": "operating_margin_delta",
+      "label": "3年营业利润率提升(经营杠杆)",
+      "order": "desc"
+    },
+    {
+      "metric": "roic",
+      "label": "投入资本回报率ROIC(资本效率)",
+      "order": "desc"
+    },
+    {
+      "metric": "fcf_to_ni_3y",
+      "label": "扣SBC后3年FCF转化率",
+      "order": "desc"
+    }
+  ]
+}

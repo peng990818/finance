@@ -1,0 +1,95 @@
+{
+  "id": "high_growth",
+  "order": 3,
+  "name": "高成长/战未来",
+  "tagline": "高景气扩张与盈利复利",
+  "description": "A股高景气真成长龙头：摒弃单一CAGR堆叠，从规模增速、当期动量、经营杠杆、资本效率与造血含金量五个正交维度甄选",
+  "exclude_financial": true,
+  "exclude_cyclical": true,
+  "top_n": 5,
+  "conditions": [
+    {
+      "id": "growth_revenue_scale",
+      "reason": "年度营业收入规模 >= 15 亿元（跨越早期小基数扭曲阶段）",
+      "scope": "non_financial",
+      "metric": "revenue",
+      "op": ">=",
+      "value": 1500000000
+    },
+    {
+      "id": "consistent_profit_history",
+      "reason": "历史盈利年份占比 >= 85%（过滤5年内有亏损、靠单年一次性暴利刷高增速的公司）",
+      "scope": "non_financial",
+      "metric": "profitable_ratio",
+      "op": ">=",
+      "value": 0.85
+    },
+    {
+      "id": "high_rev_cagr_3y",
+      "reason": "近 3 年营业收入复合增速 >= 15%",
+      "scope": "non_financial",
+      "metric": "revenue_cagr_3y",
+      "op": ">=",
+      "value": 0.15
+    },
+    {
+      "id": "latest_rev_momentum",
+      "reason": "最新财年营业收入同比增速 >= 15%（确保当期未失速熄火）",
+      "scope": "non_financial",
+      "metric": "revenue_yoy",
+      "op": ">=",
+      "value": 0.15
+    },
+    {
+      "id": "high_ni_cagr_3y",
+      "reason": "近 3 年扣非净利润复合增速 >= 15%",
+      "scope": "non_financial",
+      "metric": "net_income_cagr_3y",
+      "op": ">=",
+      "value": 0.15
+    },
+    {
+      "id": "quality_growth_roic",
+      "reason": "最新投入资本回报率 (ROIC) >= 12%（拒绝烧钱无效率扩张）",
+      "scope": "non_financial",
+      "metric": "roic",
+      "op": ">=",
+      "value": 0.12
+    },
+    {
+      "id": "cash_backed_growth",
+      "reason": "近 3 年累计净现比 (OCF/扣非NI) >= 0.75（真实经营回款支撑的高成长，兼顾扩产备货弹性）",
+      "scope": "non_financial",
+      "metric": "ocf_to_ni_3y",
+      "op": ">=",
+      "value": 0.75
+    }
+  ],
+  "ranking_factors": [
+    {
+      "metric": "revenue_cagr_3y",
+      "label": "3年营收CAGR(中期扩张)",
+      "order": "desc"
+    },
+    {
+      "metric": "revenue_yoy",
+      "label": "最新营收YoY(当期动量)",
+      "order": "desc"
+    },
+    {
+      "metric": "operating_margin_delta",
+      "label": "3年营业利润率提升(经营杠杆)",
+      "order": "desc"
+    },
+    {
+      "metric": "roic",
+      "label": "投入资本回报率ROIC(资本效率)",
+      "order": "desc"
+    },
+    {
+      "metric": "ocf_to_ni_3y",
+      "label": "3年净现比(造血含金量)",
+      "order": "desc"
+    }
+  ]
+}

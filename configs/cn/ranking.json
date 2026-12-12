@@ -1,0 +1,5 @@
+{
+  "method": "equal_percentile",
+  "default_top_n": 5,
+  "tie_breaker": "min_factor_percentile"
+}
