@@ -98,53 +98,76 @@ type yahooChartResponse struct {
 	} `json:"chart"`
 }
 
-// FetchDailyPrices downloads 1 year of daily OHLCV bars for a ticker.
+// FetchDailyPrices downloads 2 years of daily OHLCV bars for a ticker.
 func (c *YahooFinanceClient) FetchDailyPrices(ctx context.Context, symbol string) ([]domain.PriceBar, error) {
-	bars, _, err := c.FetchDailyPricesWithSplits(ctx, symbol)
+	bars, _, _, err := c.fetchChart(ctx, symbol, "2y", "1d")
 	return bars, err
 }
 
 // FetchDailyPricesWithSplits downloads 10 years of daily OHLCV bars and corporate split events
 // so 10-year historical SEC SharesOutstanding can be accurately adjusted to match post-split prices.
 func (c *YahooFinanceClient) FetchDailyPricesWithSplits(ctx context.Context, symbol string) ([]domain.PriceBar, []StockSplit, error) {
+	bars, splits, _, err := c.fetchChart(ctx, symbol, "10y", "1d")
+	return bars, splits, err
+}
+
+// FetchQuoteAndSplits10Y downloads 10-year monthly bars + split events (lightweight ~15KB payload)
+// and returns the latest regularMarketPrice (or latest close) along with all corporate split events.
+func (c *YahooFinanceClient) FetchQuoteAndSplits10Y(ctx context.Context, symbol string) (float64, []StockSplit, error) {
+	bars, splits, regPx, err := c.fetchChart(ctx, symbol, "10y", "1mo")
+	if err != nil {
+		return 0, nil, err
+	}
+	if regPx <= 0 && len(bars) > 0 {
+		regPx = bars[len(bars)-1].Close
+	}
+	if regPx <= 0 {
+		return 0, nil, fmt.Errorf("empty price for %s", symbol)
+	}
+	return regPx, splits, nil
+}
+
+func (c *YahooFinanceClient) fetchChart(ctx context.Context, symbol, rangeParam, interval string) ([]domain.PriceBar, []StockSplit, float64, error) {
 	yahooSym := toYahooSymbol(symbol)
 	endpoint := fmt.Sprintf(
-		"https://query1.finance.yahoo.com/v8/finance/chart/%s?range=10y&interval=1d&events=splits",
+		"https://query1.finance.yahoo.com/v8/finance/chart/%s?range=%s&interval=%s&events=splits",
 		url.PathEscape(yahooSym),
+		url.QueryEscape(rangeParam),
+		url.QueryEscape(interval),
 	)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, 0, err
 	}
 	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; FinanceValueRadar/1.0)")
 	req.Header.Set("Accept", "application/json")
 
 	resp, err := DoWithRetry(ctx, c.httpClient, c.limiter, req, 3)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, 0, err
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return nil, nil, fmt.Errorf("Yahoo Finance HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+		return nil, nil, 0, fmt.Errorf("Yahoo Finance HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
 
 	var parsed yahooChartResponse
 	if err := json.NewDecoder(resp.Body).Decode(&parsed); err != nil {
-		return nil, nil, fmt.Errorf("decode Yahoo Finance response: %w", err)
+		return nil, nil, 0, fmt.Errorf("decode Yahoo Finance response: %w", err)
 	}
 	if parsed.Chart.Error != nil {
-		return nil, nil, fmt.Errorf("Yahoo Finance error %s: %s", parsed.Chart.Error.Code, parsed.Chart.Error.Description)
+		return nil, nil, 0, fmt.Errorf("Yahoo Finance error %s: %s", parsed.Chart.Error.Code, parsed.Chart.Error.Description)
 	}
 	if len(parsed.Chart.Result) == 0 {
-		return nil, nil, fmt.Errorf("no Yahoo Finance chart result for %s", symbol)
+		return nil, nil, 0, fmt.Errorf("no Yahoo Finance chart result for %s", symbol)
 	}
 
 	res := parsed.Chart.Result[0]
 	if len(res.Indicators.Quote) == 0 {
-		return nil, nil, fmt.Errorf("no quote series for %s", symbol)
+		return nil, nil, 0, fmt.Errorf("no quote series for %s", symbol)
 	}
 	q := res.Indicators.Quote[0]
 	var adj []float64
@@ -197,7 +220,7 @@ func (c *YahooFinanceClient) FetchDailyPricesWithSplits(ctx context.Context, sym
 	}
 
 	if len(bars) == 0 {
-		return nil, nil, fmt.Errorf("empty price history for %s", symbol)
+		return nil, nil, 0, fmt.Errorf("empty price history for %s", symbol)
 	}
 
 	splits := make([]StockSplit, 0, len(res.Events.Splits))
@@ -215,7 +238,7 @@ func (c *YahooFinanceClient) FetchDailyPricesWithSplits(ctx context.Context, sym
 		return splits[i].Date.Before(splits[j].Date)
 	})
 
-	return bars, splits, nil
+	return bars, splits, res.Meta.RegularMarketPx, nil
 }
 
 // AdjustReportsForSplits scales historical SharesOutstanding for any stock splits occurring

@@ -231,8 +231,6 @@ func (c *USCollector) FetchQuotes(
 	var wg sync.WaitGroup
 	now := time.Now().UTC()
 
-	priceCache := loadPriceInfoCache(dataDir, domain.MarketUS)
-
 	for _, comp := range companies {
 		comp := comp
 		if len(comp.Reports) == 0 {
@@ -248,8 +246,8 @@ func (c *USCollector) FetchQuotes(
 				return
 			}
 
-			prices, splits, err := c.yahoo.FetchDailyPricesWithSplits(ctx, comp.Stock.Symbol)
-			if err != nil || len(prices) == 0 {
+			px, splits, err := c.yahoo.FetchQuoteAndSplits10Y(ctx, comp.Stock.Symbol)
+			if err != nil || px <= 0 {
 				if fallback, ok := cached[comp.Stock.Symbol]; ok {
 					mu.Lock()
 					out[comp.Stock.Symbol] = fallback
@@ -257,13 +255,12 @@ func (c *USCollector) FetchQuotes(
 				}
 				return
 			}
-			px := prices[len(prices)-1].Close
 			adjustedReports := comp.Reports
 			if len(splits) > 0 {
 				adjustedReports, _ = datasource.AdjustReportsForSplits(comp.Reports, splits)
 			}
 			latest := adjustedReports[len(adjustedReports)-1]
-			if px <= 0 || latest.SharesOutstanding <= 0 {
+			if latest.SharesOutstanding <= 0 {
 				return
 			}
 			mktCap := px * latest.SharesOutstanding
@@ -283,21 +280,16 @@ func (c *USCollector) FetchQuotes(
 				Source:    "yahoo-live",
 				UpdatedAt: now,
 			}
-			pi := ComputePriceActionInfo(prices)
 
 			mu.Lock()
 			out[comp.Stock.Symbol] = q
 			cached[comp.Stock.Symbol] = q
-			if pi != nil {
-				priceCache[comp.Stock.Symbol] = *pi
-			}
 			mu.Unlock()
 		}()
 	}
 	wg.Wait()
 
 	_ = saveQuoteCache(dataDir, domain.MarketUS, cached)
-	savePriceInfoCache(dataDir, domain.MarketUS, priceCache)
 	return out, nil
 }
 
@@ -329,13 +321,6 @@ func (c *USCollector) FetchPriceActions(
 
 	for _, sym := range symbols {
 		sym := sym
-		// Reuse freshly cached price info if fetched moments ago during FetchQuotes
-		if pi, ok := cached[sym]; ok && time.Since(pi.UpdatedAt) < 15*time.Minute {
-			mu.Lock()
-			out[sym] = pi
-			mu.Unlock()
-			continue
-		}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -345,7 +330,7 @@ func (c *USCollector) FetchPriceActions(
 			case <-ctx.Done():
 				return
 			}
-			bars, _, err := c.yahoo.FetchDailyPricesWithSplits(ctx, sym)
+			bars, err := c.yahoo.FetchDailyPrices(ctx, sym)
 			if err == nil && len(bars) > 0 {
 				if pi := ComputePriceActionInfo(bars); pi != nil {
 					mu.Lock()

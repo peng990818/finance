@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"math"
 	"sort"
 	"strings"
 	"sync"
@@ -156,6 +157,23 @@ func (e *Engine) RunMarket(ctx context.Context, market domain.Market, opts RunOp
 					if q, found := quotes[sym]; found && q.MarketCap > 0 {
 						qCopy := q
 						survivors[sIdx].Company.Quote = &qCopy
+						if q.Price > 0 && len(survivors[sIdx].Company.Reports) > 0 {
+							reps := survivors[sIdx].Company.Reports
+							if latestSh := reps[len(reps)-1].SharesOutstanding; latestSh > 0 {
+								impliedSh := q.MarketCap / q.Price
+								if factor := math.Round(impliedSh / latestSh); factor >= 2 && math.Abs(impliedSh/latestSh-factor)/factor < 0.03 {
+									scaled := make([]domain.FinancialReport, len(reps))
+									copy(scaled, reps)
+									for i := range scaled {
+										if scaled[i].SharesOutstanding > 0 {
+											scaled[i].SharesOutstanding *= factor
+										}
+									}
+									survivors[sIdx].Company.Reports = scaled
+									survivors[sIdx].Company.DividendsHistory = collector.ExtractDividendBuybackHistory(scaled)
+								}
+							}
+						}
 						survivors[sIdx].Metrics = ComputeMetrics(
 							survivors[sIdx].Company,
 							hrCfg.PreferDeductNetIncome,

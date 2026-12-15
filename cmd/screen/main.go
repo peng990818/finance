@@ -67,7 +67,7 @@ func main() {
 		Concurrency:   cfg.MaxConcurrency,
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
 	defer cancel()
 
 	// Single-stock diagnostic mode

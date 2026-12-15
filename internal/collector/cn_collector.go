@@ -33,7 +33,7 @@ func (c *CNCollector) fetchBars(ctx context.Context, sym string) []domain.PriceB
 	if _, bars, err := c.client.FetchDailyPrices(ctx, sym); err == nil && len(bars) > 0 {
 		return bars
 	}
-	if bars, _, err := c.yahoo.FetchDailyPricesWithSplits(ctx, sym); err == nil && len(bars) > 0 {
+	if bars, err := c.yahoo.FetchDailyPrices(ctx, sym); err == nil && len(bars) > 0 {
 		return bars
 	}
 	return nil
